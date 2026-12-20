@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diligencia inicial · Accidente con heridos</title>
+<meta name="claude:search" content="Formulario para móvil que redacta la diligencia inicial de un atestado de tráfico por accidente con heridos. El agente rellena datos de comisión, vehículos, implicados, heridos y testigos, y la página compone el texto listo para copiar y pegar en un correo. Funciona en el navegador sin enviar datos a ningún servidor.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b8f5d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diligencias">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#e3e3e3,#262626);--mint:#b8f5d0;--acc:light-dark(#111,#b8f5d0);--field:light-dark(#f6f6f6,#161616);--warn:light-dark(#9a3b00,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:84px}
+header{background:var(--mint);color:#111;padding:20px 16px 18px}
+header h1{font:700 clamp(26px,6vw,40px)/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 6px}
+header p{margin:0;font-size:14px;max-width:62ch}
+main{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;gap:24px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#out{position:sticky;top:12px}body{padding-bottom:0}.bar{display:none}}
+section{padding:18px 0;border-bottom:1px solid var(--line)}
+h2{font:700 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:12px 0 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#111}
+.item{background:var(--field);border-radius:10px;padding:12px;margin:0 0 12px}
+.item input[type=text],.item select,.item textarea{background:var(--bg)}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ih b{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+button.pri{background:#111;color:#fff;border-color:#111}
+:root[data-theme=dark] button.pri{background:var(--mint);color:#111;border-color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--mint);color:#111;border-color:var(--mint)}}
+button.del{border:0;color:var(--warn);padding:8px 6px;font-weight:500}
+.add{width:100%;border-style:dashed}
+.les{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;margin:0 0 12px;padding-left:10px;border-left:3px solid var(--line)}.les select{grid-column:1}.les input{grid-column:1}.les button{grid-column:2;grid-row:1/3;align-self:center}.les input,.les select{background:var(--bg)}.item .add{margin-top:2px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.w{font-size:13px;color:var(--warn);margin:4px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{margin:0;flex:1 1 auto}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;background:var(--bg);font-weight:500}
+.seg input:checked+span{background:#111;color:#fff;border-color:#111}
+.seg input:focus-visible+span{outline:3px solid var(--acc)}
+#out{padding:18px 0}
+#txt{white-space:pre-wrap;background:var(--field);border-radius:10px;padding:16px;font-size:15px;line-height:1.6;margin:0}
+#txt mark{background:var(--mint);color:#111;border-radius:3px;padding:0 2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.acts a{color:var(--ink);align-self:center;font-size:14px}
+#miss{font-size:14px;color:var(--warn);margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.bar button{flex:1}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:12px;padding:20px;max-width:340px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Diligencia inicial · Accidente con heridos</h1>
+<p>Rellena los datos y copia el texto para pegarlo bajo la comparecencia. Nada sale de este teléfono: el borrador se guarda solo en este navegador y se borra a las 12 horas.</p>
+</header>
+
+<main>
+<div id="form">
+
+<section>
+<h2>Comisión</h2>
+<div class="row">
+ <div><label for="fecha">Fecha</label><input type="date" id="fecha" data-k="fecha"></div>
+ <div><label for="hora">Hora</label><input type="time" id="hora" data-k="hora"></div>
+</div>
+<label for="indicativo">Indicativo del vehículo patrulla</label>
+<input type="text" id="indicativo" data-k="indicativo" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<label class="chk"><input type="checkbox" id="rotulado" data-k="rotulado"> Vehículo patrulla rotulado</label>
+<label>Comisionados por</label>
+<div class="seg" id="comisiona">
+ <label><input type="radio" name="comisiona" value="092" data-k="comisiona"><span>Sala 092</span></label>
+ <label><input type="radio" name="comisiona" value="112" data-k="comisiona"><span>112</span></label>
+ <label><input type="radio" name="comisiona" value="otro" data-k="comisiona"><span>Otro</span></label>
+</div>
+<div id="comOtroBox"><label for="comOtro">¿Quién comisiona? (con artículo)</label><input type="text" id="comOtro" data-k="comOtro" placeholder="la Central de la Guardia Civil" autocomplete="off"></div>
+<label for="lugar">Lugar</label>
+<input type="text" id="lugar" data-k="lugar" placeholder="la intersección de calle Real con calle Rosario" autocomplete="off">
+<p class="note">Escríbelo como sigue a «para acudir a…».</p>
+</section>
+
+<section>
+<h2>Desplazamiento</h2>
+<label class="chk"><input type="checkbox" id="luces" data-k="luces"> Con dispositivos ópticos y acústicos</label>
+<label class="chk"><input type="checkbox" id="proteger" data-k="proteger"> Colocan el vehículo para proteger la escena y señalizar</label>
+<p class="note">Desmarca solo lo que ese día no ocurrió.</p>
+</section>
+
+<section>
+<h2>Vehículos</h2>
+<div id="vehs"></div>
+<button type="button" class="add" id="addVeh">Añadir vehículo</button>
+</section>
+
+<section>
+<h2>Personas implicadas</h2>
+<div id="pers"></div>
+<button type="button" class="add" id="addPer">Añadir persona</button>
+</section>
+
+<section>
+<h2>Posición final</h2>
+<div class="seg">
+ <label><input type="radio" name="posicion" value="final" data-k="posicion"><span>Sin modificar</span></label>
+ <label><input type="radio" name="posicion" value="desp" data-k="posicion"><span>Desplazados</span></label>
+</div>
+<div id="motivoBox"><label for="motivo">Motivo y quién los desplaza</label><input type="text" id="motivo" data-k="motivo" placeholder="por sus conductores para dejar expedita la calzada" autocomplete="off"></div>
+</section>
+
+<section id="ambSec">
+<h2>Asistencia sanitaria</h2>
+<div class="seg">
+ <label><input type="radio" name="amb" value="comisiona" data-k="amb"><span>Se comisiona por 092</span></label>
+ <label><input type="radio" name="amb" value="presente" data-k="amb"><span>Ya en el lugar</span></label>
+</div>
+</section>
+
+<section>
+<h2>Inspección ocular y testigos</h2>
+<p class="note">El texto remite el resultado de la inspección ocular a su diligencia aparte.</p>
+<div id="tests" style="margin-top:14px"></div>
+<button type="button" class="add" id="addTest">Añadir testigo</button>
+<label class="chk"><input type="checkbox" id="anon" data-k="anon"> Una persona dice haber visto los hechos y se va sin identificarse</label>
+</section>
+
+<section>
+<h2>Primeras manifestaciones</h2>
+<label class="chk"><input type="checkbox" id="coinc" data-k="coinc"> Las versiones coinciden: narrar solo una</label>
+<div id="versionBox"><label for="version">Versión común: manifiestan que…</label><textarea id="version" data-k="version" placeholder="el turismo circulaba por la calle Real cuando…" spellcheck="true"></textarea></div>
+<div id="mans" style="margin-top:12px"></div>
+</section>
+
+<section>
+<h2>Alcohol y drogas</h2>
+<div id="alcs"></div>
+</section>
+
+<section>
+<h2>Documentación</h2>
+<p class="note">Todo sale «en regla» salvo lo que marques.</p>
+<div id="docs"></div>
+</section>
+
+<section id="trSec">
+<h2>Traslado de heridos</h2>
+<div id="trs"></div>
+</section>
+
+<section>
+<h2>Destino de los vehículos</h2>
+<div id="dvs"></div>
+</section>
+
+<section>
+<h2>Estado de la vía</h2>
+<label class="chk"><input type="checkbox" id="limp" data-k="limp"> Quedan restos o sustancias deslizantes: se piden los servicios de limpieza</label>
+<div id="limpBox"><label for="restos">Qué queda en la calzada</label><input type="text" id="restos" data-k="restos" placeholder="restos de cristales y aceite" autocomplete="off"></div>
+</section>
+
+<section>
+<h2>Cierre</h2>
+<label for="recabar">Cómo pueden recabar el informe (opcional)</label>
+<input type="text" id="recabar" data-k="recabar" placeholder="a través de su compañía aseguradora" autocomplete="off">
+<p class="note">Si lo dejas vacío, el texto dice «así como de la forma de recabarlo».</p>
+<label style="margin-top:16px">¿Alguien va a dependencias?</label>
+<div id="invs"></div>
+</section>
+
+</div>
+
+<div id="out">
+<h2>Texto</h2>
+<pre id="txt"></pre>
+<p id="miss"></p>
+<div class="acts">
+ <button type="button" class="pri" id="copy">Copiar texto</button>
+ <a id="mail" href="#">Abrir en el correo</a>
+ <button type="button" class="del" id="clear">Borrar todo</button>
+</div>
+<p class="note">«Abrir en el correo» no funciona en todos los móviles y puede cortar textos largos. Lo seguro es copiar y pegar.</p>
+</div>
+</main>
+
+<footer>Versión de prueba 9. Revisa siempre el texto antes de enviarlo.</footer>
+
+<div class="bar"><button type="button" id="goTxt">Ver texto</button><button type="button" class="pri" id="copy2">Copiar</button></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><p style="margin-top:0">¿Borrar todos los datos de este borrador?</p><div class="acts"><button type="button" id="dlgNo">Cancelar</button><button type="button" class="pri" id="dlgYes">Borrar</button></div></dialog>
+
+<script>
+{
+const KEY='atestado-inicial-v1', TTL=12*3600*1000;
+const TIPOS={
+ turismo:{n:'turismo',f:0,p:1,itv:1,lic:1}, motocicleta:{n:'motocicleta',f:1,p:1,itv:1,lic:1}, ciclomotor:{n:'ciclomotor',f:0,p:1,itv:1,lic:1},
+ furgoneta:{n:'furgoneta',f:1,p:1,itv:1,lic:1}, camion:{n:'camión',f:0,p:1,itv:1,lic:1}, autobus:{n:'autobús',f:0,p:1,itv:1,lic:1},
+ bicicleta:{n:'bicicleta',f:1,p:0,itv:0,lic:0}, vmp:{n:'vehículo de movilidad personal',f:0,p:1,itv:0,lic:0}, otro:{n:'vehículo',f:0,p:1,itv:1,lic:1}
+};
+const LES=[['herida','herida abierta'],['sangrante','herida sangrante'],['brecha','brecha'],['corte','corte'],['erosiones','erosiones'],['contusion','contusión'],['hematoma','hematoma'],['quemadura','quemadura'],['fractura','posible fractura'],['luxacion','posible luxación'],['libre','otra (escribir)']];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const t=s=>(s||'').trim().replace(/[.\s]+$/,'');
+const F=x=>'«'+x+'»';
+
+function nuevo(){
+ const d=new Date(), v={id:uid(),tipo:'turismo',mat:'',dan:true,danT:''};
+ return {fecha:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,hora:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  indicativo:'',rotulado:true,comisiona:'092',comOtro:'',lugar:'',luces:true,proteger:true,
+  vehs:[v],pers:[per(v.id)],posicion:'final',motivo:'',amb:'comisiona',inspAparte:false,tests:[],anon:false};
+}
+function per(veh){return {id:uid(),trato:'D.',nombre:'',docT:'DNI',doc:'',papel:'conductor',veh:veh||'',les:false,lesL:[],ref:'',ubic:''}}
+function test(){return {id:uid(),trato:'D.',nombre:'',docT:'DNI',doc:''}}
+
+let S;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');S=o&&Date.now()-o.t<TTL?o.s:null}catch(e){S=null}
+if(!S)S=nuevo();
+S.pers.forEach(p=>{if(!p.lesL){p.lesL=p.aprec?[{t:p.fract?'fractura':'libre',z:p.fract?p.aprec:'lesiones en '+p.aprec}]:[]}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:S}))}catch(e){}}
+
+/* ---------- validación documento ---------- */
+const LET='TRWAGMYFPDXBNJZSQVHLCKE';
+function docMal(tipo,v){
+ v=(v||'').toUpperCase().replace(/[\s-]/g,''); if(!v)return '';
+ if(tipo==='DNI'){const m=v.match(/^(\d{8})([A-Z])$/); if(!m)return 'Formato de DNI: 8 números y letra'; return LET[m[1]%23]===m[2]?'':'La letra del DNI no cuadra'}
+ if(tipo==='NIE'){const m=v.match(/^([XYZ])(\d{7})([A-Z])$/); if(!m)return 'Formato de NIE: X/Y/Z, 7 números y letra'; const n=('XYZ'.indexOf(m[1]))+m[2]; return LET[n%23]===m[3]?'':'La letra del NIE no cuadra'}
+ return '';
+}
+
+/* ---------- helpers de texto ---------- */
+const letra=i=>String.fromCharCode(65+i);
+const vIdx=id=>S.vehs.findIndex(v=>v.id===id);
+const T=v=>TIPOS[v.tipo]||TIPOS.otro;
+const un=v=>(T(v).f?'una ':'un ')+T(v).n;
+const del=v=>(T(v).f?'de la ':'del ')+T(v).n;
+const elv=v=>(T(v).f?'La ':'El ')+T(v).n;
+const fem=p=>p.trato==='Dña.';
+function lista(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1]}
+function fecha(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?`${+m[3]} de ${MESES[m[2]-1]} de ${m[1]}`:F('fecha')}
+function nom(p){return `${p.trato} ${t(p.nombre)||F('nombre y apellidos')}`}
+function doc(p){const n=t(p.doc).toUpperCase()||F('número'); return p.docT==='Pasaporte'?`con pasaporte número ${n}`:`con ${p.docT} ${n}`}
+function vref(v,i){return `${T(v).n}${T(v).p?(v.sinMat?' sin matrícula':' matrícula '+(t(v.mat).toUpperCase()||F('matrícula'))):''} (vehículo ${letra(i)})`}
+function danos(v,i){return v.dan?`El vehículo ${letra(i)} presenta daños en ${t(v.danT)||F('daños')}.`:`El vehículo ${letra(i)} no presenta daños aparentes.`}
+function lesion(p){
+ if(!p.les)return 'No presenta lesiones.';
+ const r=t(p.ref); let s;
+ const a=(p.lesL||[]).map(l=>{const z=t(l.z)||F(l.t==='libre'?'describir lesión':'zona del cuerpo'), n=(LES.find(x=>x[0]===l.t)||[])[1];
+  if(l.t==='libre')return z;
+  if(l.t==='fractura')return `lesión en ${z} que bajo criterio policial podría coincidir con algún tipo de fractura`;
+  if(l.t==='luxacion')return `lesión en ${z} que bajo criterio policial podría coincidir con una luxación`;
+  return `${n} en ${z}`;});
+ if(a.length){s=`Presenta ${lista(a)}`; if(r)s+=`, y además refiere ${r}`; s+='.'}
+ else if(r)s=`No presenta lesiones apreciables, si bien refiere ${r}.`;
+ else s=`Presenta lesiones en ${F('describir lesiones')}.`;
+ const u=t(p.ubic); if(u)s+=` Se encuentra ${u}.`;
+ return s;
+}
+function alHeridos(h){
+ const allF=h.every(fem);
+ return h.length===1?(allF?'a la herida':'al herido'):(allF?'a las heridas':'a los heridos');
+}
+
+/* ---------- generación ---------- */
+function texto(){
+ const P=[], pea=S.pers.filter(p=>p.papel==='peaton');
+ const imp=S.vehs.map(un).concat(pea.map(()=>'un peatón'));
+ const quien=S.comisiona==='092'?'la Sala del 092':S.comisiona==='112'?'el Centro Coordinador de Emergencias 112':(t(S.comOtro)||F('quién comisiona'));
+ P.push(`Que siendo las ${S.hora||F('hora')} horas del día ${fecha(S.fecha)}, y cuando se encuentran prestando servicio en vehículo patrulla${S.rotulado?' rotulado':''} con indicativo ${t(S.indicativo)||F('indicativo')}, son comisionados por ${quien} para acudir a ${t(S.lugar)||F('lugar')}, donde al parecer ha ocurrido un siniestro vial en el que hay implicados ${imp.length?lista(imp):F('implicados')}.`);
+ P.push(`Que los agentes se dirigen al lugar por el itinerario más corto acorde a las condiciones del tráfico${S.luces?', haciendo uso de los dispositivos ópticos y acústicos del vehículo patrulla':''} y cuando llegan al lugar realizan un primer análisis de la escena del siniestro${S.proteger?' de modo que colocan el vehículo para proteger la misma, señalizar la zona y evitar nuevos accidentes':''}.`);
+
+ const L=[];
+ S.vehs.forEach((v,i)=>{
+  const cond=S.pers.find(p=>p.papel==='conductor'&&p.veh===v.id);
+  if(cond){const c=fem(cond)?'conductora':'conductor';
+   L.push(`${nom(cond)}, ${doc(cond)}, cuyos demás datos constan en diligencia aparte (${c} ${letra(i)}), ${c} ${del(v).replace(T(v).n,'')}${vref(v,i)}${T(v).p?', cuyos demás datos constan igualmente aparte':''}. ${lesion(cond)} ${danos(v,i)}`);
+  } else L.push(`${elv(v)}${vref(v,i).slice(T(v).n.length)}${T(v).p?', cuyos demás datos constan aparte,':''} sin conductor presente en el lugar. ${danos(v,i)}`);
+  S.pers.filter(p=>p.papel==='ocupante'&&p.veh===v.id).forEach(p=>L.push(`${nom(p)}, ${doc(p)}, cuyos demás datos constan en diligencia aparte (ocupante del vehículo ${letra(i)}). ${lesion(p)}`));
+ });
+ pea.forEach((p,j)=>L.push(`${nom(p)}, ${doc(p)}, cuyos demás datos constan en diligencia aparte (peatón${pea.length>1?' '+(j+1):''}). ${lesion(p)}`));
+ S.pers.filter(p=>p.papel!=='peaton'&&vIdx(p.veh)<0).forEach(p=>L.push(`${nom(p)}, ${doc(p)} ${F('asignar vehículo')}. ${lesion(p)}`));
+ P.push('Que en el lugar se encuentran las partes implicadas en el siniestro, procediéndose a identificar a:\n\n'+L.map(x=>'- '+x).join('\n'));
+
+ if(S.vehs.length){const one=S.vehs.length===1;
+  P.push(S.posicion==='final'
+   ?(one?'Que el vehículo implicado permanece en la posición final resultante del siniestro.':'Que los vehículos implicados permanecen en la posición final resultante del siniestro.')
+   :(one?'Que el vehículo implicado ha sido desplazado':'Que los vehículos implicados han sido desplazados')+` de su posición final ${t(S.motivo)||F('motivo y quién los desplaza')}.`);
+ }
+
+ const H=S.pers.filter(p=>p.les);
+ let ini='Que los agentes';
+ if(H.length){const a=alHeridos(H);
+  P.push(S.amb==='comisiona'?`Que los agentes atienden de manera inmediata ${a} y se comisiona ambulancia a través de la Sala del 092.`:`Que los agentes atienden de manera inmediata ${a}, encontrándose ya en el lugar una ambulancia.`);
+  ini=S.amb==='comisiona'?`Que mientras se persona la ambulancia y presta asistencia ${a}, los agentes`:`Que mientras los servicios sanitarios presentes en el lugar atienden ${a}, los agentes`;
+ }
+ let b=`${ini} realizan una inspección ocular del lugar, cuyo resultado consta en diligencia aparte, y proceden a la búsqueda de posibles testigos del siniestro, `;
+ const n=S.tests.length;
+ if(n){b+=(n===1?'siendo localizado e identificado:':'siendo localizados e identificados:')+'\n\n'+S.tests.map((p,j)=>`- ${nom(p)}, ${doc(p)}, cuyos demás datos constan en diligencia aparte (testigo${n>1?' '+(j+1):''}).`).join('\n')}
+ else b+=S.anon?'sin que sea posible identificar a ninguno.':'sin que sea posible localizar a ninguno.';
+ P.push(b);
+ if(S.anon)P.push('Que una persona manifiesta a los agentes haber presenciado los hechos, ausentándose del lugar sin facilitar su identidad.');
+ const man=manifest(); if(man)P.push(man);
+ alcohol().forEach(x=>P.push(x));
+ const d=documentacion(); if(d)P.push(d);
+ traslados().forEach(x=>P.push(x));
+ S.vehs.forEach((v,i)=>P.push(destinoVeh(v,i)));
+ P.push(S.limp?`Que, al quedar en la calzada ${t(S.restos)||F('restos o sustancias')}, se solicita a través de la Sala del 092 la presencia de los servicios municipales de limpieza, comprobando los agentes tras su actuación que la vía queda expedita y apta para la circulación.`
+  :'Que los agentes comprueban que la vía queda expedita de vehículos y restos del siniestro y apta para la circulación.');
+ P.push(`Que se informa a las partes de la instrucción de las presentes diligencias y de la confección del correspondiente informe policial, así como de la forma de recabarlo${t(S.recabar)?', '+t(S.recabar):''}.`);
+ sujetos().forEach(p=>{const o=fem(p)?'a':'o';
+  if(p.inv==='vol')P.push(`Que se ofrece a ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
+  if(p.inv==='det')P.push(`Que ${nom(p)} (${rol(p)}) es detenid${o} y trasladad${o} a dependencias policiales, constando la detención y la información de sus derechos en diligencia aparte.`);
+ });
+ P.push('Que los agentes dan por finalizado el trabajo de campo y se trasladan a dependencias policiales para continuar con las presentes diligencias.');
+ return P.join('\n\n');
+}
+
+/* ---------- manifestaciones, alcohol, documentación ---------- */
+const NUM=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+const pea=()=>S.pers.filter(p=>p.papel==='peaton');
+function rol(p,tst){
+ if(tst){const j=S.tests.indexOf(p);return 'testigo'+(S.tests.length>1?' '+(j+1):'')}
+ const i=vIdx(p.veh);
+ if(p.papel==='peaton'){const a=pea();return 'peatón'+(a.length>1?' '+(a.indexOf(p)+1):'')}
+ if(i<0)return F('asignar vehículo');
+ return p.papel==='conductor'?(fem(p)?'conductora ':'conductor ')+letra(i):'ocupante del vehículo '+letra(i);
+}
+const quitaQue=x=>t(x).replace(/^que\s+/i,'');
+function lineaMan(p,tst){
+ const e=p.manE||'m', base=`${nom(p)} (${rol(p,tst)})`;
+ if(e==='np')return `${base} no puede manifestarse sobre lo ocurrido debido a su estado.`;
+ if(e==='ng')return `${base} no desea manifestarse sobre lo ocurrido.`;
+ return `${base} manifiesta que ${quitaQue(p.manif)||F('manifestación')}.`;
+}
+function manifest(){
+ const all=S.pers.map(p=>[p,0]).concat(S.tests.map(p=>[p,1])); if(!all.length)return '';
+ const quien=S.tests.length?'los implicados y testigos':'los implicados';
+ if(all.length===1){const [p,k]=all[0];return `Que ${fem(p)?'preguntada':'preguntado'} por lo ocurrido, ${lineaMan(p,k)}`}
+ if(S.coinc)return `Que los agentes se entrevistan con ${quien}, cuyas versiones resultan coincidentes, manifestando que ${quitaQue(S.version)||F('versión de los hechos')}.`;
+ return `Que los agentes se entrevistan con ${quien}, quienes manifiestan lo siguiente:\n\n`+all.map(([p,k])=>'- '+lineaMan(p,k)).join('\n');
+}
+const conds=()=>S.vehs.map(v=>S.pers.find(p=>p.papel==='conductor'&&p.veh===v.id)).filter(Boolean);
+const sujetos=()=>conds().concat(pea());
+function alcohol(){
+ const out=[], C=conds(), ns=C.filter(p=>p.alcM!=='pr');
+ if(ns.length){let subj;
+  if(ns.length===C.length)subj=C.length===1?(fem(C[0])?'la conductora implicada':'el conductor implicado'):C.length===2?'ambos conductores':`los ${NUM[C.length]||C.length} conductores`;
+  else subj=ns.length===1?(fem(ns[0])?'la conductora ':'el conductor ')+letra(vIdx(ns[0].veh)):'los conductores '+lista(ns.map(p=>letra(vIdx(p.veh))));
+  out.push(`Que los agentes pueden comprobar durante su entrevista con ${subj} que ${ns.length===1?'no presenta':'ninguno de ellos presenta'} signos de encontrarse bajo los efectos de bebidas alcohólicas o drogas.`);
+ }
+ sujetos().filter(p=>p.alcM==='pr').forEach(p=>{
+  const mot=(p.alcMot||'imp')==='imp'?(fem(p)?'como implicada en el siniestro':'como implicado en el siniestro'):`al presentar ${t(p.alcSin)||F('síntomas observados')}`;
+  const A=p.alcA!==false, D=!!p.alcD, pr=[], r=[]; let deriv=false;
+  if(A){pr.push('la prueba de detección de alcohol en aire espirado');const x=p.alcR||'neg';
+   r.push(x==='neg'?'La prueba de alcohol arroja resultado negativo.':x==='pos'?`La prueba de alcohol arroja un resultado de ${t(p.alcV)||F('valor')} mg/l de alcohol en aire espirado.`:'Se niega a realizar la prueba de alcohol.');deriv=deriv||x!=='neg'}
+  if(D){pr.push('la prueba indiciaria de detección de drogas en fluido oral');const x=p.drgR||'neg';
+   r.push(x==='neg'?'La prueba de drogas arroja resultado negativo.':x==='pos'?`La prueba de drogas arroja resultado positivo a ${t(p.drgS)||F('sustancias')}.`:'Se niega a realizar la prueba de drogas.');deriv=deriv||x!=='neg'}
+  out.push(`Que, ${mot}, se requiere a ${nom(p)} (${rol(p)}) para la realización de ${pr.length?lista(pr):F('pruebas')}. ${r.join(' ')}${deriv?' Las actuaciones derivadas constan en diligencia aparte.':''}`.trim());
+ });
+ return out;
+}
+const PERM={carece:'carece de permiso de conducción por no haberlo obtenido nunca',sinvig:'su permiso de conducción ha perdido su vigencia por la pérdida total de los puntos asignados',privado:'se encuentra privado judicialmente del derecho a conducir',caducado:'tiene el permiso de conducción caducado',noporta:'no porta el permiso de conducción'};
+function documentacion(){
+ const V=S.vehs.filter(v=>T(v).p), C=conds().filter(p=>T(S.vehs[vIdx(p.veh)]).lic);
+ if(!V.length&&!C.length)return '';
+ const inc=[];
+ S.vehs.forEach((v,i)=>{if(!T(v).p)return;const a=[];
+  if(v.dSeg)a.push('carece de seguro obligatorio en vigor'); if(v.dItv&&T(v).itv)a.push('no tiene la inspección técnica (ITV) en vigor'); if(t(v.dOtra))a.push(t(v.dOtra));
+  if(a.length)inc.push(`Vehículo ${letra(i)} (${vref(v,i).replace(/ \(vehículo [A-Z]\)$/,'')}): ${lista(a)}.`)});
+ C.forEach(p=>{const a=[];if(p.dPerm&&PERM[p.dPerm])a.push(PERM[p.dPerm]);if(t(p.dOtraC))a.push(t(p.dOtraC));
+  if(a.length)inc.push(`${nom(p)} (${rol(p)}): ${lista(a)}.`)});
+ const obj=S.vehs.length>1?'los conductores y vehículos implicados':'el conductor y el vehículo implicados';
+ return inc.length?`Que se comprueba la documentación de ${obj}, resultando en regla salvo las siguientes incidencias:\n\n`+inc.map(x=>'- '+x).join('\n')
+  :`Que se comprueba la documentación de ${obj}, resultando la misma en regla.`;
+}
+
+const HOSP={pm:'al Hospital Universitario Puerta del Mar de Cádiz',sc:'al Hospital San Carlos de San Fernando',pr:'al Hospital Universitario de Puerto Real'};
+const PRON={leve:'leve salvo complicaciones',mgrave:'menos grave',grave:'grave',mgrave2:'muy grave',reservado:'reservado'};
+function traslados(){
+ return S.pers.filter(p=>p.les).map(p=>{const e=p.trE||'tras',o=fem(p)?'a':'o',b=`Que ${nom(p)} (${rol(p)})`;
+  if(e==='insitu')return `${b} es atendid${o} en el lugar por los servicios sanitarios, no precisando traslado.`;
+  if(e==='rechaza')return `${b} rechaza el traslado a un centro sanitario ofrecido por los servicios sanitarios.`;
+  if(e==='propios')return `${b} manifiesta que acudirá por sus propios medios a un centro sanitario.`;
+  const h=(p.trH||'pm')==='otro'?(t(p.trHO)||F('centro sanitario, con «al»')):HOSP[p.trH||'pm'];
+  const pr=p.trP||'leve', q=(p.trQ||'med')==='med'?'el facultativo que le presta la primera asistencia':'el técnico de emergencias sanitarias que le presta la primera asistencia, a falta de valoración médica';
+  return `${b} es trasladad${o} en ambulancia ${h} para una mejor atención médica, ${pr==='nd'?'sin que se facilite pronóstico':`con pronóstico ${PRON[pr]}, según manifiesta ${q}`}.`;
+ });
+}
+const num=x=>parseFloat(String(x||'').replace(',','.'));
+function delitos(p){const a=[];
+ if(p.alcM==='pr'){if(p.alcA!==false&&p.alcR==='pos'&&num(p.alcV)>0.60)a.push('alcohol por encima de 0,60 mg/l (art. 379.2 CP)');
+  if(p.alcD&&p.drgR==='pos')a.push('positivo en drogas: delito solo si hay influencia en la conducción (art. 379.2 CP)');
+  if((p.alcA!==false&&p.alcR==='nie')||(p.alcD&&p.drgR==='nie'))a.push('negativa a las pruebas (art. 383 CP)');}
+ if(['carece','sinvig','privado'].includes(p.dPerm))a.push('conducción sin permiso (art. 384 CP)');
+ return a;}
+const condDe=v=>S.pers.find(p=>p.papel==='conductor'&&p.veh===v.id);
+function inmAuto(v){const c=condDe(v);
+ if(c&&c.alcM==='pr'){if(c.alcA!==false&&c.alcR==='pos')return 'alc';if(c.alcD&&c.drgR==='pos')return 'drg';if((c.alcA!==false&&c.alcR==='nie')||(c.alcD&&c.drgR==='nie'))return 'nie'}
+ return v.dSeg?'seg':'otro';}
+const INM={alc:'el resultado positivo de su conductor en la prueba de detección de alcohol',drg:'el resultado positivo de su conductor en la prueba de detección de drogas',nie:'la negativa de su conductor a someterse a las pruebas de detección de alcohol y drogas',seg:'carecer del seguro obligatorio en vigor'};
+function avisoVeh(v){const c=condDe(v),a=[];
+ if((v.dest||'')==='propios'){
+  if(!c)a.push('No hay conductor asignado.');
+  else{if(c.les&&(c.trE||'tras')==='tras')a.push('Su conductor ha sido trasladado al hospital.');
+   if(c.alcM==='pr'&&((c.alcA!==false&&c.alcR&&c.alcR!=='neg')||(c.alcD&&c.drgR&&c.drgR!=='neg')))a.push('Su conductor ha dado positivo o se ha negado a las pruebas.');
+   if(c.dPerm&&c.dPerm!=='ok'&&c.dPerm!=='noporta')a.push('Su conductor no tiene permiso en vigor.')}
+  if(v.dSeg)a.push('El vehículo no tiene seguro.');
+ }
+ return a.join(' ');}
+function destinoVeh(v,i){const L=`Que el vehículo ${letra(i)}`, c=condDe(v), su=c&&fem(c)?'su conductora':'su conductor';
+ switch(v.dest||''){
+  case 'propios':return `${L}${v.dan?', pese a los daños que presenta, se encuentra':' se encuentra'} en condiciones de circular y abandona el lugar por sus propios medios, conducido por ${su}.`;
+  case 'tercero':{const q={trato:v.tTr||'D.',nombre:v.tNom||'',docT:v.tDocT||'DNI',doc:v.tDoc||''};
+   return `${L} es retirado del lugar por ${nom(q)}, ${doc(q)}, a requerimiento de ${su}, ${q.trato==='Dña.'?'identificada':'identificado'} únicamente a estos efectos.`}
+  case 'inmov':{const m=v.inmM||inmAuto(v);
+   return `${L} queda inmovilizado conforme al artículo 104 de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial, por ${m==='otro'?(t(v.inmMO)||F('motivo')):INM[m]}, siendo trasladado por la grúa municipal al depósito municipal de vehículos según acta de grúa número ${t(v.acta)||F('nº de acta')}.`}
+  case 'margen':return `${L} queda estacionado en ${t(v.lugV)||'un margen de la calzada'}, sin suponer peligro ni obstáculo para la circulación.`;
+  case 'gruaSeg':return `${L} queda ${t(v.lugV)?'situado en '+t(v.lugV)+', ':''}a la espera de la grúa de su compañía aseguradora.`;
+  case 'gruaMun':return `${L} es desplazado por la grúa municipal a ${t(v.lugV)||F('nueva ubicación')}, por resultar una ubicación más adecuada${t(v.acta)?', según acta de grúa número '+t(v.acta):''}.`;
+  case 'otro':return `${L} ${quitaQue(v.destO)||F('qué ocurre con el vehículo')}.`;
+  default:return `${L} ${F('elegir destino del vehículo')}.`;
+ }
+}
+
+/* ---------- render de listas ---------- */
+const opt=(o,sel)=>o.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('');
+const tx=(L,f,i,val,lab,ph,extra='')=>`<label for="${L}-${i}-${f}">${lab}</label><input type="text" id="${L}-${i}-${f}" data-l="${L}" data-i="${i}" data-f="${f}" value="${esc(val)}" placeholder="${esc(ph||'')}" autocomplete="off" autocorrect="off" spellcheck="false" ${extra}>`;
+const ck=(L,f,i,val,lab)=>`<label class="chk"><input type="checkbox" id="${L}-${i}-${f}" data-l="${L}" data-i="${i}" data-f="${f}"${val?' checked':''}> ${lab}</label>`;
+const se=(L,f,i,val,lab,o)=>`<label for="${L}-${i}-${f}">${lab}</label><select id="${L}-${i}-${f}" data-l="${L}" data-i="${i}" data-f="${f}">${opt(o,val)}</select>`;
+const trato=(L,i,p)=>`<div class="row3"><div>${se(L,'trato',i,p.trato,'Trato',[['D.','D.'],['Dña.','Dña.']])}</div><div>${tx(L,'nombre',i,p.nombre,'Nombre y apellidos','','autocapitalize="words"')}</div></div>
+ <div class="row3"><div>${se(L,'docT',i,p.docT,'Documento',[['DNI','DNI'],['NIE','NIE'],['Pasaporte','Pasaporte']])}</div><div>${tx(L,'doc',i,p.doc,'Número','','autocapitalize="characters"')}<p class="w" id="${L}-${i}-dw">${esc(docMal(p.docT,p.doc))}</p></div></div>`;
+
+function renderVehs(){
+ $('vehs').innerHTML=S.vehs.map((v,i)=>`<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b>${S.vehs.length>1?`<button type="button" class="del" data-del="vehs" data-i="${i}">Quitar</button>`:''}</div>
+ <div class="row"><div>${se('vehs','tipo',i,v.tipo,'Tipo',Object.entries(TIPOS).map(([k,o])=>[k,o.n[0].toUpperCase()+o.n.slice(1)]))}</div>
+ <div>${T(v).p&&!v.sinMat?tx('vehs','mat',i,v.mat,'Matrícula','','autocapitalize="characters"'):''}</div></div>
+ ${T(v).p?ck('vehs','sinMat',i,v.sinMat,'No presenta matrícula'):''}
+ ${ck('vehs','dan',i,v.dan,'Presenta daños')}
+ ${v.dan?tx('vehs','danT',i,v.danT,'Daños en…','la parte frontal derecha'):''}</div>`).join('');
+}
+function renderPers(){
+ const vo=S.vehs.map((v,i)=>[v.id,`Vehículo ${letra(i)} · ${T(v).n}${v.mat?' '+v.mat.toUpperCase():''}`]);
+ const cuenta={};S.pers.forEach(p=>{if(p.papel==='conductor')cuenta[p.veh]=(cuenta[p.veh]||0)+1});
+ $('pers').innerHTML=S.pers.map((p,i)=>{const enV=p.papel!=='peaton';
+  return `<div class="item"><div class="ih"><b>Persona ${i+1}</b><button type="button" class="del" data-del="pers" data-i="${i}">Quitar</button></div>
+ <label>Papel</label><div class="seg">${[['conductor','Conductor'],['ocupante','Ocupante'],['peaton','Peatón']].map(([v,l])=>`<label><input type="radio" name="papel-${p.id}" data-l="pers" data-i="${i}" data-f="papel" value="${v}"${p.papel===v?' checked':''}><span>${l}</span></label>`).join('')}</div>
+ ${enV?se('pers','veh',i,p.veh,'Vehículo',[['','— elegir —']].concat(vo)):''}
+ ${enV&&p.papel==='conductor'&&cuenta[p.veh]>1?'<p class="w">Hay dos conductores en el mismo vehículo: solo saldrá el primero.</p>':''}
+ ${trato('pers',i,p)}
+ ${ck('pers','les',i,p.les,'Presenta o refiere lesiones')}
+ ${p.les?`<label>Lesiones que se aprecian</label>${(p.lesL||[]).map((l,j)=>`<div class="les"><select aria-label="Tipo de lesión" data-les="${i}:${j}" data-f="t">${opt(LES,l.t)}</select><input type="text" aria-label="${l.t==='libre'?'Descripción':'Zona'}" data-les="${i}:${j}" data-f="z" value="${esc(l.z)}" placeholder="${l.t==='libre'?'lesiones en…':'en… antebrazo derecho'}" autocomplete="off" spellcheck="false"><button type="button" class="del" data-delles="${i}:${j}" aria-label="Quitar lesión">✕</button></div>`).join('')}
+ <button type="button" class="add" data-addles="${i}">Añadir lesión</button>
+ <p class="note">Fractura y luxación salen con «bajo criterio policial podría coincidir con…». El resto se describe tal cual se ve.</p>
+ ${tx('pers','ref',i,p.ref,'Lo que refiere','dolor en hombro derecho y rodilla derecha')}
+ ${tx('pers','ubic',i,p.ubic,'Dónde se encuentra','tendido en la calzada')}`:''}</div>`}).join('');
+}
+function renderTests(){
+ $('tests').innerHTML=S.tests.map((p,i)=>`<div class="item"><div class="ih"><b>Testigo ${i+1}</b><button type="button" class="del" data-del="tests" data-i="${i}">Quitar</button></div>${trato('tests',i,p)}</div>`).join('');
+}
+
+const segR=(L,f,i,id,val,o)=>`<div class="seg">${o.map(([v,l])=>`<label><input type="radio" name="${f}-${id}" data-l="${L}" data-i="${i}" data-f="${f}" value="${v}"${val===v?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
+const ta=(L,f,i,val,lab,ph)=>`<label for="${L}-${i}-${f}">${lab}</label><textarea id="${L}-${i}-${f}" data-l="${L}" data-i="${i}" data-f="${f}" placeholder="${esc(ph||'')}">${esc(val||'')}</textarea>`;
+const etq=(p,r)=>`<div class="ih"><b>${esc(t(p.nombre)||'Sin nombre')}</b><span class="note" style="margin:0">${esc(r)}</span></div>`;
+function renderExtra(){
+ const all=S.pers.map((p,i)=>['pers',i,p,rol(p)]).concat(S.tests.map((p,i)=>['tests',i,p,rol(p,1)]));
+ $('mans').innerHTML=all.map(([L,i,p,r])=>`<div class="item">${etq(p,r)}
+  ${segR(L,'manE',i,p.id,p.manE||'m',[['m','Manifiesta'],['np','No puede'],['ng','No desea']])}
+  ${(p.manE||'m')==='m'?ta(L,'manif',i,p.manif,'Manifiesta que…','circulaba por…'):''}</div>`).join('');
+ $('alcs').innerHTML=sujetos().map(p=>{const i=S.pers.indexOf(p),pr=p.alcM==='pr',ped=p.papel==='peaton';
+  return `<div class="item">${etq(p,rol(p))}
+  ${segR('pers','alcM',i,p.id,pr?'pr':'no',[['no',ped?'No se le practican':'Sin signos'],['pr','Se practican pruebas']])}
+  ${pr?`<label>Motivo</label>${segR('pers','alcMot',i,p.id,p.alcMot||'imp',[['imp','Implicado (art. 21 RGC)'],['sin','Presenta síntomas']])}
+   ${(p.alcMot||'imp')==='sin'?tx('pers','alcSin',i,p.alcSin,'Síntomas','halitosis alcohólica y habla pastosa'):''}
+   ${ck('pers','alcA',i,p.alcA!==false,'Prueba de alcohol en aire espirado')}
+   ${p.alcA!==false?segR('pers','alcR',i,p.id,p.alcR||'neg',[['neg','Negativo'],['pos','Positivo'],['nie','Se niega']])+((p.alcR==='pos')?tx('pers','alcV',i,p.alcV,'Resultado en mg/l','0,45','inputmode="decimal"'):''):''}
+   ${ck('pers','alcD',i,!!p.alcD,'Prueba indiciaria de drogas (saliva)')}
+   ${p.alcD?segR('pers','drgR',i,p.id,p.drgR||'neg',[['neg','Negativo'],['pos','Positivo'],['nie','Se niega']])+((p.drgR==='pos')?tx('pers','drgS',i,p.drgS,'Sustancias','cocaína y THC'):''):''}`:''}</div>`}).join('')||'<p class="note">Añade conductores o peatones para verlos aquí.</p>';
+ const vd=S.vehs.map((v,i)=>T(v).p?`<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b><span class="note" style="margin:0">${esc(T(v).n)}</span></div>
+  ${ck('vehs','dSeg',i,v.dSeg,'Sin seguro obligatorio en vigor')}
+  ${T(v).itv?ck('vehs','dItv',i,v.dItv,'ITV no en vigor'):''}
+  ${tx('vehs','dOtra',i,v.dOtra,'Otra incidencia','')}</div>`:'').join('');
+ const cd=conds().map(p=>{const v=S.vehs[vIdx(p.veh)];if(!T(v).lic)return '';const i=S.pers.indexOf(p);
+  return `<div class="item">${etq(p,rol(p))}${se('pers','dPerm',i,p.dPerm||'ok','Permiso de conducción',[['ok','En regla'],['noporta','No lo porta'],['caducado','Caducado'],['carece','Nunca lo ha obtenido'],['sinvig','Sin vigencia por puntos'],['privado','Privado judicialmente']])}
+  ${tx('pers','dOtraC',i,p.dOtraC,'Otra incidencia','')}</div>`}).join('');
+ $('docs').innerHTML=vd+cd;
+ $('trs').innerHTML=S.pers.filter(p=>p.les).map(p=>{const i=S.pers.indexOf(p),e=p.trE||'tras';
+  return `<div class="item">${etq(p,rol(p))}
+  ${segR('pers','trE',i,p.id,e,[['tras','Trasladado'],['insitu','Atendido allí'],['rechaza','Rechaza'],['propios','Irá por sus medios']])}
+  ${e==='tras'?`${se('pers','trH',i,p.trH||'pm','Centro',[['pm','H. U. Puerta del Mar (Cádiz)'],['sc','H. San Carlos (San Fernando)'],['pr','H. U. de Puerto Real'],['otro','Otro']])}
+  ${(p.trH||'pm')==='otro'?tx('pers','trHO',i,p.trHO,'Centro (con «al» o «a la»)','a la Clínica…'):''}
+  ${se('pers','trP',i,p.trP||'leve','Pronóstico',[['leve','Leve salvo complicaciones'],['mgrave','Menos grave'],['grave','Grave'],['mgrave2','Muy grave'],['reservado','Reservado'],['nd','No se facilita']])}
+  ${(p.trP||'leve')!=='nd'?`<label>Lo indica</label>${segR('pers','trQ',i,p.id,p.trQ||'med',[['med','Médico'],['tes','Técnico (TES)']])}`:''}`:''}</div>`}).join('');
+ $('invs').innerHTML=sujetos().map(p=>{const i=S.pers.indexOf(p),d=delitos(p);
+  return `<div class="item">${etq(p,rol(p))}${segR('pers','inv',i,p.id,p.inv||'no',[['no','No'],['vol','Investigado no detenido'],['det','Detenido']])}
+  ${d.length?`<p class="w">Posible delito: ${esc(d.join('; '))}.</p>`:''}
+  ${(p.inv==='vol'||p.inv==='det')&&p.les&&(p.trE||'tras')==='tras'?'<p class="w">Esta persona figura trasladada al hospital.</p>':''}</div>`}).join('')||'<p class="note">Sin conductores ni peatones.</p>';
+ $('dvs').innerHTML=S.vehs.map((v,i)=>{const d=v.dest||'',w=avisoVeh(v);
+  return `<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b><span class="note" style="margin:0">${esc(T(v).n)}</span></div>
+  ${se('vehs','dest',i,d,'Qué ocurre con él',[['','— elegir —'],['propios','Sigue circulando por sus medios'],['tercero','Lo retira un familiar o amigo'],['inmov','Inmovilizado (art. 104 LSV)'],['margen','Queda en un margen de la calzada'],['gruaSeg','Espera la grúa del seguro'],['gruaMun','La grúa municipal lo desplaza'],['otro','Otro']])}
+  ${w?`<p class="w">${esc(w)}</p>`:''}
+  ${d==='tercero'?`<div class="row3"><div>${se('vehs','tTr',i,v.tTr||'D.','Trato',[['D.','D.'],['Dña.','Dña.']])}</div><div>${tx('vehs','tNom',i,v.tNom,'Nombre y apellidos','','autocapitalize="words"')}</div></div>
+   <div class="row3"><div>${se('vehs','tDocT',i,v.tDocT||'DNI','Documento',[['DNI','DNI'],['NIE','NIE'],['Pasaporte','Pasaporte']])}</div><div>${tx('vehs','tDoc',i,v.tDoc,'Número','','autocapitalize="characters"')}</div></div>`:''}
+  ${d==='inmov'?`${se('vehs','inmM',i,v.inmM||inmAuto(v),'Motivo',[['alc','Positivo en alcohol'],['drg','Positivo en drogas'],['nie','Negativa a las pruebas'],['seg','Sin seguro obligatorio'],['otro','Otro']])}
+   ${(v.inmM||inmAuto(v))==='otro'?tx('vehs','inmMO',i,v.inmMO,'Motivo (sigue a «por…»)',''):''}
+   ${tx('vehs','acta',i,v.acta,'Nº de acta de grúa','','inputmode="numeric"')}`:''}
+  ${d==='margen'?tx('vehs','lugV',i,v.lugV,'Dónde (opcional)','un margen de la calzada'):''}
+  ${d==='gruaSeg'?tx('vehs','lugV',i,v.lugV,'Dónde queda (opcional)','el arcén de la vía'):''}
+  ${d==='gruaMun'?tx('vehs','lugV',i,v.lugV,'A dónde lo desplaza','la calle…')+tx('vehs','acta',i,v.acta,'Nº de acta de grúa (opcional)','','inputmode="numeric"'):''}
+  ${d==='otro'?ta('vehs','destO',i,v.destO,'Que el vehículo…',''):''}</div>`}).join('');
+}
+const _rV=renderVehs,_rP=renderPers,_rT=renderTests;
+renderVehs=()=>{_rV();renderExtra()};renderPers=()=>{_rP();renderExtra()};renderTests=()=>{_rT();renderExtra()};
+
+function sync(){
+ document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;
+  if(e.type==='checkbox')e.checked=!!S[k]; else if(e.type==='radio')e.checked=S[k]===e.value; else e.value=S[k]??''});
+ renderVehs();renderPers();renderTests();upd();
+}
+function upd(){
+ $('comOtroBox').hidden=S.comisiona!=='otro';
+ $('motivoBox').hidden=S.posicion!=='desp';
+ $('ambSec').hidden=!S.pers.some(p=>p.les);
+ $('versionBox').hidden=!S.coinc; $('limpBox').hidden=!S.limp; $('trSec').hidden=!S.pers.some(p=>p.les); $('mans').hidden=!!S.coinc;
+ const x=texto();
+ $('txt').innerHTML=esc(x).replace(/«[^»]*»/g,m=>`<mark>${m}</mark>`);
+ const n=(x.match(/«/g)||[]).length;
+ $('miss').textContent=n?n>1?`Faltan ${n} datos (marcados en verde).`:`Falta 1 dato (marcado en verde).`:'';
+ $('mail').href='mailto:?body='+encodeURIComponent(x);
+ save();
+}
+
+/* ---------- eventos ---------- */
+const form=$('form');
+form.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.les&&el.type==='text'){const [i,j]=el.dataset.les.split(':');S.pers[+i].lesL[+j].z=el.value;upd();return}
+ if(el.dataset.k&&el.type!=='radio'&&el.type!=='checkbox'){S[el.dataset.k]=el.value;upd();return}
+ if(el.dataset.l&&(el.tagName==='TEXTAREA'||el.type==='text')){const o=S[el.dataset.l][+el.dataset.i];o[el.dataset.f]=el.value;
+  if(el.dataset.f==='doc'){const w=$(`${el.dataset.l}-${el.dataset.i}-dw`);if(w)w.textContent=docMal(o.docT,o.doc)}
+  upd()}
+});
+form.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.les){if(el.tagName==='SELECT'){const [i,j]=el.dataset.les.split(':');S.pers[+i].lesL[+j].t=el.value;renderPers();upd();document.querySelector(`select[data-les="${i}:${j}"]`)?.focus()}return}
+ if(el.dataset.k){S[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;upd();return}
+ if(el.dataset.l&&el.type!=='text'&&el.tagName!=='TEXTAREA'){const L=el.dataset.l,o=S[L][+el.dataset.i],f=el.dataset.f;
+  o[f]=el.type==='checkbox'?el.checked:el.value;
+  if(f==='les'&&o.les&&!(o.lesL||[]).length)o.lesL=[{t:'herida',z:''}];
+  if(f==='papel'&&o.papel!=='peaton'&&vIdx(o.veh)<0)o.veh=S.vehs[0]?.id||'';
+  const id=el.id; (L==='vehs'?(renderVehs(),renderPers()):L==='pers'?renderPers():renderTests()); upd();
+  const back=$(id)||document.querySelector(`[data-l="${L}"][data-i="${el.dataset.i}"][data-f="${f}"]:checked`); back?.focus();
+ }
+});
+form.addEventListener('click',e=>{
+ const al=e.target.closest('[data-addles]'),dl=e.target.closest('[data-delles]');
+ if(al){const i=+al.dataset.addles;S.pers[i].lesL.push({t:'herida',z:''});renderPers();upd();document.querySelector(`select[data-les="${i}:${S.pers[i].lesL.length-1}"]`)?.focus();return}
+ if(dl){const [i,j]=dl.dataset.delles.split(':');S.pers[+i].lesL.splice(+j,1);renderPers();upd();return}
+ const b=e.target.closest('[data-del]');if(!b)return;
+ const L=b.dataset.del,i=+b.dataset.i,[gone]=S[L].splice(i,1);
+ if(L==='vehs')S.pers.forEach(p=>{if(p.veh===gone.id)p.veh=S.vehs[0]?.id||''});
+ renderVehs();renderPers();renderTests();upd();
+});
+$('addVeh').onclick=()=>{const v={id:uid(),tipo:'turismo',mat:'',dan:true,danT:''};S.vehs.push(v);S.pers.push(per(v.id));renderVehs();renderPers();upd();toast('Añadido vehículo '+letra(S.vehs.length-1)+' y su conductor')};
+$('addPer').onclick=()=>{S.pers.push(Object.assign(per(S.vehs[0]?.id),{papel:'ocupante'}));renderPers();upd()};
+$('addTest').onclick=()=>{S.tests.push(test());renderTests();upd()};
+
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+async function copiar(){
+ const x=texto(),n=(x.match(/«/g)||[]).length;
+ try{await navigator.clipboard.writeText(x)}catch(e){
+  const ta=document.createElement('textarea');ta.value=x;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+  ta.remove(); if(!ok){toast('No se pudo copiar: mantén pulsado el texto y cópialo a mano');return}
+ }
+ toast(n?`Copiado, pero faltan ${n} dato${n>1?'s':''}`:'Texto copiado');
+}
+$('copy').onclick=copiar;$('copy2').onclick=copiar;
+$('goTxt').onclick=()=>$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('clear').onclick=()=>{try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
+$('dlgNo').onclick=()=>$('dlg').close();
+$('dlgYes').onclick=()=>{$('dlg').close();try{localStorage.removeItem(KEY)}catch(e){}S=nuevo();sync();scrollTo(0,0);toast('Borrador borrado')};
+
+sync();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
