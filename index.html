@@ -196,7 +196,7 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 </div>
 </main>
 
-<footer>Versión de prueba 12. Revisa siempre el texto antes de enviarlo.</footer>
+<footer>Versión de prueba 13. Revisa siempre el texto antes de enviarlo.</footer>
 
 <div class="bar"><button type="button" id="goTxt">Ver texto</button><button type="button" class="pri" id="copy2">Copiar</button></div>
 <div id="toast" role="status"></div>
@@ -346,7 +346,7 @@ function texto(){
  sujetos().forEach(p=>{const o=fem(p)?'a':'o';
   const hosp=p.les&&(p.trE||'tras')==='tras';
   if(p.inv==='vol'&&hosp)P.push(`Que ${nom(p)} (${rol(p)}) no puede ser trasladad${o} a dependencias policiales al haber sido evacuad${o} a centro sanitario. ${p.invCon!==false?`Al encontrarse consciente, se le informa de que va a ser investigad${o} por la presunta comisión de ${delTxt(p)}`:`No es posible informarle en ese momento de su condición de investigad${o} al no encontrarse consciente`}, por lo que será citad${o} para comparecer en dependencias policiales y continuar con la instrucción de las presentes diligencias.`);
-  if(p.inv==='vol'&&!hosp)P.push(`Que se ofrece a ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
+  if(p.inv==='vol'&&!hosp)P.push(`Que se informa a ${nom(p)} (${rol(p)}) de que va a ser investigad${o} por la presunta comisión de ${delTxt(p)}, ofreciéndole, en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
   if(p.inv==='det')P.push(`Que ${nom(p)} (${rol(p)}) es detenid${o} y trasladad${o} a dependencias policiales, constando la detención y la información de sus derechos en diligencia aparte.`);
  });
  P.push('Que los agentes dan por finalizado el trabajo de campo y se trasladan a dependencias policiales para continuar con las presentes diligencias.');
@@ -563,9 +563,8 @@ function renderExtra(){
   ${(p.trP||'leve')!=='nd'?`<label>Lo indica</label>${segR('pers','trQ',i,p.id,p.trQ||'med',[['med','Médico'],['tes','Técnico (TES)']])}`:''}`:''}</div>`}).join('');
  $('invs').innerHTML=sujetos().map(p=>{const i=S.pers.indexOf(p),d=delitos(p);
   return `<div class="item">${etq(p,rol(p))}${segR('pers','inv',i,p.id,p.inv||'no',[['no','No'],['vol',p.les&&(p.trE||'tras')==='tras'?'Investigado (en hospital)':'Investigado no detenido'],['det','Detenido']])}
-  ${p.inv==='vol'&&p.les&&(p.trE||'tras')==='tras'?`${ck('pers','invCon',i,p.invCon!==false,'Está consciente: se le informa del delito')}
-   ${p.invCon!==false?`<label>Presunto delito</label>${DEL.map(d=>ck('pers','dl_'+d[0],i,p['dl_'+d[0]],d[1])).join('')}${tx('pers','dlOtro',i,p.dlOtro,'Otro (con «un delito de…»)','')}`:''}
-   <p class="note">Se le citará para comparecer en dependencias.</p>`:''}
+  ${p.inv==='vol'?(()=>{const h=p.les&&(p.trE||'tras')==='tras',lst=`<label>Presunto delito</label>${DEL.map(d=>ck('pers','dl_'+d[0],i,p['dl_'+d[0]],d[1])).join('')}${tx('pers','dlOtro',i,p.dlOtro,'Otro (con «un delito de…»)','')}`;
+   return h?`${ck('pers','invCon',i,p.invCon!==false,'Está consciente: se le informa del delito')}${p.invCon!==false?lst:''}<p class="note">Se le citará para comparecer en dependencias.</p>`:lst})():''}
   ${p.menor&&p.inv&&p.inv!=='no'?`<p class="w">Menor investigado: rige la LO 5/2000 (Fiscalía de Menores)${num(p.edad)<14?'. Menor de 14 años: no tiene responsabilidad penal':''}.</p>`:''}
   ${d.length?`<p class="w">Posible delito: ${esc(d.join('; '))}.</p>`:''}
   ${p.inv==='det'&&p.les&&(p.trE||'tras')==='tras'?'<p class="w">Esta persona figura trasladada al hospital.</p>':''}</div>`}).join('')||'<p class="note">Sin conductores ni peatones.</p>';
