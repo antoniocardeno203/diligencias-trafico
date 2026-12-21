@@ -196,7 +196,7 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 </div>
 </main>
 
-<footer>Versión de prueba 10. Revisa siempre el texto antes de enviarlo.</footer>
+<footer>Versión de prueba 11. Revisa siempre el texto antes de enviarlo.</footer>
 
 <div class="bar"><button type="button" id="goTxt">Ver texto</button><button type="button" class="pri" id="copy2">Copiar</button></div>
 <div id="toast" role="status"></div>
@@ -338,12 +338,15 @@ function texto(){
  alcohol().forEach(x=>P.push(x));
  const d=documentacion(); if(d)P.push(d);
  traslados().forEach(x=>P.push(x));
+ menores().forEach(x=>P.push(x));
  S.vehs.forEach((v,i)=>P.push(destinoVeh(v,i)));
  P.push(S.limp?`Que, al quedar en la calzada ${t(S.restos)||F('restos o sustancias')}, se solicita a través de la Sala del 092 la presencia de los servicios municipales de limpieza, comprobando los agentes tras su actuación que la vía queda expedita y apta para la circulación.`
   :'Que los agentes comprueban que la vía queda expedita de vehículos y restos del siniestro y apta para la circulación.');
  P.push(`Que se informa a las partes de la instrucción de las presentes diligencias y de la confección del correspondiente informe policial, así como de la forma de recabarlo${t(S.recabar)?', '+t(S.recabar):''}.`);
  sujetos().forEach(p=>{const o=fem(p)?'a':'o';
-  if(p.inv==='vol')P.push(`Que se ofrece a ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
+  const hosp=p.les&&(p.trE||'tras')==='tras';
+  if(p.inv==='vol'&&hosp)P.push(`Que ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, no puede ser trasladad${o} a dependencias policiales al haber sido evacuad${o} a centro sanitario, ${(p.invH||'centro')==='centro'?`continuándose las actuaciones con ${fem(p)?'ella':'él'} en dicho centro`:'por lo que será citad'+o+' para comparecer en dependencias policiales y continuar con la instrucción de las presentes diligencias'}.`);
+  if(p.inv==='vol'&&!hosp)P.push(`Que se ofrece a ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
   if(p.inv==='det')P.push(`Que ${nom(p)} (${rol(p)}) es detenid${o} y trasladad${o} a dependencias policiales, constando la detención y la información de sus derechos en diligencia aparte.`);
  });
  P.push('Que los agentes dan por finalizado el trabajo de campo y se trasladan a dependencias policiales para continuar con las presentes diligencias.');
@@ -429,6 +432,18 @@ function delitos(p){const a=[];
   if((p.alcA!==false&&p.alcR==='nie')||(p.alcD&&p.drgR==='nie'))a.push('negativa a las pruebas (art. 383 CP)');}
  if(['carece','sinvig','privado'].includes(p.dPerm))a.push('conducción sin permiso (art. 384 CP)');
  return a;}
+function menores(){
+ return S.pers.filter(p=>p.menor).map(p=>{const f=fem(p),o=f?'a':'o',de=f?'de la misma':'del mismo',M=`${nom(p)} (${rol(p)})`;
+  const rn=`${p.mTr||'D.'} ${t(p.mNom)||F('nombre del familiar')}, ${t(p.mRel)||F('parentesco')}`;
+  const tras=p.les&&(p.trE||'tras')==='tras';
+  let x;
+  if((p.mSit||'aviso')==='presente')x=`Que ${M}, menor de edad, se encuentra acompañad${o} en el lugar por ${rn}, quien se hace cargo ${de}.`;
+  else{const base=`Que, al ser ${M} menor de edad y no encontrarse en el lugar ninguna persona que pueda hacerse cargo de ${f?'ella':'él'}, `,r=p.mRes||'lugar';
+   x=r==='nolocal'?base+'se intenta dar aviso a sus progenitores o familiares, sin que sea posible localizarlos en ese momento.'
+    :base+`se da aviso a ${rn}, quien se persona ${r==='lugar'?'en el lugar y se hace cargo '+de:'en el centro sanitario'}.`;}
+  if(tras&&p.mAg)x+=` Un agente acompaña ${f?'a la menor':'al menor'} durante su traslado al centro sanitario.`;
+  return x;});
+}
 const condDe=v=>S.pers.find(p=>p.papel==='conductor'&&p.veh===v.id);
 function inmAuto(v){const c=condDe(v);
  if(c&&c.alcM==='pr'){if(c.alcA!==false&&c.alcR==='pos')return 'alc';if(c.alcD&&c.drgR==='pos')return 'drg';if((c.alcA!==false&&c.alcR==='nie')||(c.alcD&&c.drgR==='nie'))return 'nie'}
@@ -483,6 +498,13 @@ function renderPers(){
  ${enV?se('pers','veh',i,p.veh,'Vehículo',[['','— elegir —']].concat(vo)):''}
  ${enV&&p.papel==='conductor'&&cuenta[p.veh]>1?'<p class="w">Hay dos conductores en el mismo vehículo: solo saldrá el primero.</p>':''}
  ${trato('pers',i,p)}
+ ${ck('pers','menor',i,p.menor,'Menor de edad')}
+ ${p.menor?`${tx('pers','edad',i,p.edad,'Edad (opcional)','','inputmode="numeric"')}
+ <label>Responsable</label>${segR('pers','mSit',i,p.id,p.mSit||'aviso',[['aviso','Se avisa a un familiar'],['presente','Ya está con él']])}
+ ${(p.mSit||'aviso')==='aviso'?segR('pers','mRes',i,p.id,p.mRes||'lugar',[['lugar','Acude al lugar'],['centro','Acude al centro sanitario'],['nolocal','No se localiza']]):''}
+ ${(p.mSit||'aviso')==='presente'||(p.mRes||'lugar')!=='nolocal'?`<div class="row3"><div>${se('pers','mTr',i,p.mTr||'D.','Trato',[['D.','D.'],['Dña.','Dña.']])}</div><div>${tx('pers','mNom',i,p.mNom,'Nombre del familiar','','autocapitalize="words"')}</div></div>${tx('pers','mRel',i,p.mRel,'Parentesco','su madre')}`:''}
+ ${p.les&&(p.trE||'tras')==='tras'?ck('pers','mAg',i,p.mAg,'Un agente le acompaña al centro sanitario'):''}
+ <p class="w">Su manifestación debe tomarse en presencia de sus padres o representante legal.</p>`:''}
  ${ck('pers','les',i,p.les,'Presenta o refiere lesiones')}
  ${p.les?`<label>Lesiones que se aprecian</label>${(p.lesL||[]).map((l,j)=>`<div class="les"><select aria-label="Tipo de lesión" data-les="${i}:${j}" data-f="t">${opt(LES,l.t)}</select><input type="text" aria-label="${l.t==='libre'?'Descripción':'Zona'}" data-les="${i}:${j}" data-f="z" value="${esc(l.z)}" placeholder="${l.t==='libre'?'lesiones en…':'en… antebrazo derecho'}" autocomplete="off" spellcheck="false"><button type="button" class="del" data-delles="${i}:${j}" aria-label="Quitar lesión">✕</button></div>`).join('')}
  <button type="button" class="add" data-addles="${i}">Añadir lesión</button>
@@ -532,9 +554,11 @@ function renderExtra(){
   ${se('pers','trP',i,p.trP||'leve','Pronóstico',[['leve','Leve salvo complicaciones'],['mgrave','Menos grave'],['grave','Grave'],['mgrave2','Muy grave'],['reservado','Reservado'],['nd','No se facilita']])}
   ${(p.trP||'leve')!=='nd'?`<label>Lo indica</label>${segR('pers','trQ',i,p.id,p.trQ||'med',[['med','Médico'],['tes','Técnico (TES)']])}`:''}`:''}</div>`}).join('');
  $('invs').innerHTML=sujetos().map(p=>{const i=S.pers.indexOf(p),d=delitos(p);
-  return `<div class="item">${etq(p,rol(p))}${segR('pers','inv',i,p.id,p.inv||'no',[['no','No'],['vol','Investigado no detenido'],['det','Detenido']])}
+  return `<div class="item">${etq(p,rol(p))}${segR('pers','inv',i,p.id,p.inv||'no',[['no','No'],['vol',p.les&&(p.trE||'tras')==='tras'?'Investigado (en hospital)':'Investigado no detenido'],['det','Detenido']])}
+  ${p.inv==='vol'&&p.les&&(p.trE||'tras')==='tras'?segR('pers','invH',i,p.id,p.invH||'centro',[['centro','Se continúa en el centro'],['cita','Se le citará']]):''}
+  ${p.menor&&p.inv&&p.inv!=='no'?`<p class="w">Menor investigado: rige la LO 5/2000 (Fiscalía de Menores)${num(p.edad)<14?'. Menor de 14 años: no tiene responsabilidad penal':''}.</p>`:''}
   ${d.length?`<p class="w">Posible delito: ${esc(d.join('; '))}.</p>`:''}
-  ${(p.inv==='vol'||p.inv==='det')&&p.les&&(p.trE||'tras')==='tras'?'<p class="w">Esta persona figura trasladada al hospital.</p>':''}</div>`}).join('')||'<p class="note">Sin conductores ni peatones.</p>';
+  ${p.inv==='det'&&p.les&&(p.trE||'tras')==='tras'?'<p class="w">Esta persona figura trasladada al hospital.</p>':''}</div>`}).join('')||'<p class="note">Sin conductores ni peatones.</p>';
  $('dvs').innerHTML=S.vehs.map((v,i)=>{const d=v.dest||'',w=avisoVeh(v);
   return `<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b><span class="note" style="margin:0">${esc(T(v).n)}</span></div>
   ${se('vehs','dest',i,d,'Qué ocurre con él',[['','— elegir —'],['propios','Sigue circulando por sus medios'],['tercero','Lo retira un familiar o amigo'],['inmov','Inmovilizado (art. 104 LSV)'],['margen','Queda en un margen de la calzada'],['gruaSeg','Espera la grúa del seguro'],['gruaMun','La grúa municipal lo desplaza'],['otro','Otro']])}
