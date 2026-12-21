@@ -196,7 +196,7 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 </div>
 </main>
 
-<footer>Versión de prueba 11. Revisa siempre el texto antes de enviarlo.</footer>
+<footer>Versión de prueba 12. Revisa siempre el texto antes de enviarlo.</footer>
 
 <div class="bar"><button type="button" id="goTxt">Ver texto</button><button type="button" class="pri" id="copy2">Copiar</button></div>
 <div id="toast" role="status"></div>
@@ -345,7 +345,7 @@ function texto(){
  P.push(`Que se informa a las partes de la instrucción de las presentes diligencias y de la confección del correspondiente informe policial, así como de la forma de recabarlo${t(S.recabar)?', '+t(S.recabar):''}.`);
  sujetos().forEach(p=>{const o=fem(p)?'a':'o';
   const hosp=p.les&&(p.trE||'tras')==='tras';
-  if(p.inv==='vol'&&hosp)P.push(`Que ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, no puede ser trasladad${o} a dependencias policiales al haber sido evacuad${o} a centro sanitario, ${(p.invH||'centro')==='centro'?`continuándose las actuaciones con ${fem(p)?'ella':'él'} en dicho centro`:'por lo que será citad'+o+' para comparecer en dependencias policiales y continuar con la instrucción de las presentes diligencias'}.`);
+  if(p.inv==='vol'&&hosp)P.push(`Que ${nom(p)} (${rol(p)}) no puede ser trasladad${o} a dependencias policiales al haber sido evacuad${o} a centro sanitario. ${p.invCon!==false?`Al encontrarse consciente, se le informa de que va a ser investigad${o} por la presunta comisión de ${delTxt(p)}`:`No es posible informarle en ese momento de su condición de investigad${o} al no encontrarse consciente`}, por lo que será citad${o} para comparecer en dependencias policiales y continuar con la instrucción de las presentes diligencias.`);
   if(p.inv==='vol'&&!hosp)P.push(`Que se ofrece a ${nom(p)} (${rol(p)}), en calidad de investigad${o} no detenid${o}, su traslado a dependencias policiales para continuar con la instrucción de las presentes diligencias, a lo que accede de manera voluntaria, siendo trasladad${o} en el vehículo patrulla.`);
   if(p.inv==='det')P.push(`Que ${nom(p)} (${rol(p)}) es detenid${o} y trasladad${o} a dependencias policiales, constando la detención y la información de sus derechos en diligencia aparte.`);
  });
@@ -432,6 +432,14 @@ function delitos(p){const a=[];
   if((p.alcA!==false&&p.alcR==='nie')||(p.alcD&&p.drgR==='nie'))a.push('negativa a las pruebas (art. 383 CP)');}
  if(['carece','sinvig','privado'].includes(p.dPerm))a.push('conducción sin permiso (art. 384 CP)');
  return a;}
+const DEL=[['alc','Influencia del alcohol (379.2)','un delito contra la seguridad vial por conducción bajo la influencia de bebidas alcohólicas, previsto en el artículo 379.2 del Código Penal'],
+ ['tasa','Tasa > 0,60 mg/l (379.2)','un delito contra la seguridad vial por conducción con una tasa de alcohol en aire espirado superior a 0,60 mg/l, previsto en el artículo 379.2 del Código Penal'],
+ ['drg','Influencia de drogas (379.2)','un delito contra la seguridad vial por conducción bajo la influencia de drogas tóxicas, estupefacientes o sustancias psicotrópicas, previsto en el artículo 379.2 del Código Penal'],
+ ['tem','Conducción temeraria (380)','un delito contra la seguridad vial por conducción temeraria, previsto en el artículo 380 del Código Penal'],
+ ['neg','Negativa a las pruebas (383)','un delito contra la seguridad vial por negativa a someterse a las pruebas legalmente establecidas, previsto en el artículo 383 del Código Penal'],
+ ['per','Sin permiso (384)','un delito contra la seguridad vial por conducción sin permiso, previsto en el artículo 384 del Código Penal'],
+ ['les','Lesiones por imprudencia (152)','un delito de lesiones por imprudencia, previsto en el artículo 152 del Código Penal']];
+function delTxt(p){const a=DEL.filter(d=>p['dl_'+d[0]]).map(d=>d[2]);if(t(p.dlOtro))a.push(t(p.dlOtro));return a.length?lista(a):F('delito')}
 function menores(){
  return S.pers.filter(p=>p.menor).map(p=>{const f=fem(p),o=f?'a':'o',de=f?'de la misma':'del mismo',M=`${nom(p)} (${rol(p)})`;
   const rn=`${p.mTr||'D.'} ${t(p.mNom)||F('nombre del familiar')}, ${t(p.mRel)||F('parentesco')}`;
@@ -555,7 +563,9 @@ function renderExtra(){
   ${(p.trP||'leve')!=='nd'?`<label>Lo indica</label>${segR('pers','trQ',i,p.id,p.trQ||'med',[['med','Médico'],['tes','Técnico (TES)']])}`:''}`:''}</div>`}).join('');
  $('invs').innerHTML=sujetos().map(p=>{const i=S.pers.indexOf(p),d=delitos(p);
   return `<div class="item">${etq(p,rol(p))}${segR('pers','inv',i,p.id,p.inv||'no',[['no','No'],['vol',p.les&&(p.trE||'tras')==='tras'?'Investigado (en hospital)':'Investigado no detenido'],['det','Detenido']])}
-  ${p.inv==='vol'&&p.les&&(p.trE||'tras')==='tras'?segR('pers','invH',i,p.id,p.invH||'centro',[['centro','Se continúa en el centro'],['cita','Se le citará']]):''}
+  ${p.inv==='vol'&&p.les&&(p.trE||'tras')==='tras'?`${ck('pers','invCon',i,p.invCon!==false,'Está consciente: se le informa del delito')}
+   ${p.invCon!==false?`<label>Presunto delito</label>${DEL.map(d=>ck('pers','dl_'+d[0],i,p['dl_'+d[0]],d[1])).join('')}${tx('pers','dlOtro',i,p.dlOtro,'Otro (con «un delito de…»)','')}`:''}
+   <p class="note">Se le citará para comparecer en dependencias.</p>`:''}
   ${p.menor&&p.inv&&p.inv!=='no'?`<p class="w">Menor investigado: rige la LO 5/2000 (Fiscalía de Menores)${num(p.edad)<14?'. Menor de 14 años: no tiene responsabilidad penal':''}.</p>`:''}
   ${d.length?`<p class="w">Posible delito: ${esc(d.join('; '))}.</p>`:''}
   ${p.inv==='det'&&p.les&&(p.trE||'tras')==='tras'?'<p class="w">Esta persona figura trasladada al hospital.</p>':''}</div>`}).join('')||'<p class="note">Sin conductores ni peatones.</p>';
