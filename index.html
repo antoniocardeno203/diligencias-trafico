@@ -41,6 +41,7 @@ button.pri{background:#111;color:#fff;border-color:#111}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--mint);color:#111;border-color:var(--mint)}}
 button.del{border:0;color:var(--warn);padding:8px 6px;font-weight:500}
 .add{width:100%;border-style:dashed}
+.casos{max-width:1240px;margin:0 auto;padding:12px 16px 0}.casos label{margin-top:0}.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .les{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;margin:0 0 12px;padding-left:10px;border-left:3px solid var(--line)}.les select{grid-column:1}.les input{grid-column:1}.les button{grid-column:2;grid-row:1/3;align-self:center}.les input,.les select{background:var(--bg)}.item .add{margin-top:2px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .w{font-size:13px;color:var(--warn);margin:4px 0 0}
@@ -69,8 +70,9 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 <body>
 <header>
 <h1>Diligencia inicial · Accidente con heridos</h1>
-<p>Rellena los datos y copia el texto para pegarlo bajo la comparecencia. Nada sale de este teléfono: el borrador se guarda solo en este navegador y se borra a las 12 horas.</p>
+<p>Rellena los datos y copia el texto para pegarlo bajo la comparecencia. Nada sale de este teléfono: los datos se guardan solo en este navegador y cada siniestro se borra a las 72 horas de su última modificación.</p>
 </header>
+<div class="casos"><label for="caso">Siniestro</label><div class="crow"><select id="caso"></select><button type="button" id="nuevo">Nuevo</button></div><p class="note" id="caduca"></p></div>
 
 <main>
 <div id="form">
@@ -83,7 +85,7 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 </div>
 <label for="indicativo">Indicativo del vehículo patrulla</label>
 <input type="text" id="indicativo" data-k="indicativo" autocomplete="off" autocapitalize="characters" spellcheck="false">
-<label class="chk"><input type="checkbox" id="rotulado" data-k="rotulado"> Vehículo patrulla rotulado</label>
+<label class="chk"><input type="checkbox" id="rotulado" data-k="rotulado"> Vehículo patrulla rotulado (si se desmarca: camuflado)</label>
 <label>Comisionados por</label>
 <div class="seg" id="comisiona">
  <label><input type="radio" name="comisiona" value="092" data-k="comisiona"><span>Sala 092</span></label>
@@ -117,11 +119,7 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 
 <section>
 <h2>Posición final</h2>
-<div class="seg">
- <label><input type="radio" name="posicion" value="final" data-k="posicion"><span>Sin modificar</span></label>
- <label><input type="radio" name="posicion" value="desp" data-k="posicion"><span>Desplazados</span></label>
-</div>
-<div id="motivoBox"><label for="motivo">Motivo y quién los desplaza</label><input type="text" id="motivo" data-k="motivo" placeholder="por sus conductores para dejar expedita la calzada" autocomplete="off"></div>
+<div id="poss"></div>
 </section>
 
 <section id="ambSec">
@@ -192,21 +190,21 @@ footer{max-width:1240px;margin:0 auto;padding:16px;font-size:13px;color:var(--mu
 <div class="acts">
  <button type="button" class="pri" id="copy">Copiar texto</button>
  <a id="mail" href="#">Abrir en el correo</a>
- <button type="button" class="del" id="clear">Borrar todo</button>
+ <button type="button" class="del" id="clear">Borrar este siniestro</button>
 </div>
 <p class="note">«Abrir en el correo» no funciona en todos los móviles y puede cortar textos largos. Lo seguro es copiar y pegar.</p>
 </div>
 </main>
 
-<footer>Versión de prueba 9. Revisa siempre el texto antes de enviarlo.</footer>
+<footer>Versión de prueba 10. Revisa siempre el texto antes de enviarlo.</footer>
 
 <div class="bar"><button type="button" id="goTxt">Ver texto</button><button type="button" class="pri" id="copy2">Copiar</button></div>
 <div id="toast" role="status"></div>
-<dialog id="dlg"><p style="margin-top:0">¿Borrar todos los datos de este borrador?</p><div class="acts"><button type="button" id="dlgNo">Cancelar</button><button type="button" class="pri" id="dlgYes">Borrar</button></div></dialog>
+<dialog id="dlg"><p style="margin-top:0">¿Borrar todos los datos de este siniestro? Los demás no se tocan.</p><div class="acts"><button type="button" id="dlgNo">Cancelar</button><button type="button" class="pri" id="dlgYes">Borrar</button></div></dialog>
 
 <script>
 {
-const KEY='atestado-inicial-v1', TTL=12*3600*1000;
+const KEY='atestado-inicial-v1', KEY2='atestados-casos-v2', TTL=72*3600*1000;
 const TIPOS={
  turismo:{n:'turismo',f:0,p:1,itv:1,lic:1}, motocicleta:{n:'motocicleta',f:1,p:1,itv:1,lic:1}, ciclomotor:{n:'ciclomotor',f:0,p:1,itv:1,lic:1},
  furgoneta:{n:'furgoneta',f:1,p:1,itv:1,lic:1}, camion:{n:'camión',f:0,p:1,itv:1,lic:1}, autobus:{n:'autobús',f:0,p:1,itv:1,lic:1},
@@ -230,11 +228,27 @@ function nuevo(){
 function per(veh){return {id:uid(),trato:'D.',nombre:'',docT:'DNI',doc:'',papel:'conductor',veh:veh||'',les:false,lesL:[],ref:'',ubic:''}}
 function test(){return {id:uid(),trato:'D.',nombre:'',docT:'DNI',doc:''}}
 
-let S;
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');S=o&&Date.now()-o.t<TTL?o.s:null}catch(e){S=null}
-if(!S)S=nuevo();
-S.pers.forEach(p=>{if(!p.lesL){p.lesL=p.aprec?[{t:p.fract?'fractura':'libre',z:p.fract?p.aprec:'lesiones en '+p.aprec}]:[]}});
-function save(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:S}))}catch(e){}}
+function arregla(S){
+ S.pers.forEach(p=>{if(!p.lesL){p.lesL=p.aprec?[{t:p.fract?'fractura':'libre',z:p.fract?p.aprec:'lesiones en '+p.aprec}]:[]}});
+ S.vehs.forEach(v=>{if(!v.pos){v.pos=S.posicion==='desp'?'desp':'final';v.posM=v.posM||S.motivo||''}});
+ return S;}
+let DB={casos:[],act:''};
+try{DB=JSON.parse(localStorage.getItem(KEY2)||'null')||DB}catch(e){}
+DB.casos=(DB.casos||[]).filter(c=>Date.now()-c.t<TTL);
+if(!DB.casos.length){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Date.now()-o.t<TTL)DB.casos.push({id:uid(),t:o.t,s:o.s})}catch(e){}}
+try{localStorage.removeItem(KEY)}catch(e){}
+if(!DB.casos.length)DB.casos.push({id:uid(),t:Date.now(),s:nuevo()});
+if(!DB.casos.some(c=>c.id===DB.act))DB.act=DB.casos[DB.casos.length-1].id;
+const caso=()=>DB.casos.find(c=>c.id===DB.act);
+let S=arregla(caso().s);
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function etiqueta(c){const s=c.s,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s.fecha||'');
+ return `${m?m[3]+'/'+m[2]:''} ${s.hora||''} · ${(s.lugar||'').trim().slice(0,32)||'sin lugar'}`}
+function renderCasos(){const sel=document.getElementById('caso');if(!sel)return;
+ sel.innerHTML=DB.casos.map(c=>`<option value="${c.id}"${c.id===DB.act?' selected':''}>${esc(etiqueta(c))}</option>`).join('');
+ const d=new Date(caso().t+TTL);
+ document.getElementById('caduca').textContent=`${DB.casos.length>1?DB.casos.length+' siniestros abiertos. ':''}Este se borrará el ${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} a las ${pad(d.getHours())}:${pad(d.getMinutes())} si no se modifica.`;}
+function save(){const c=caso();c.s=S;c.t=Date.now();try{localStorage.setItem(KEY2,JSON.stringify(DB))}catch(e){}renderCasos()}
 
 /* ---------- validación documento ---------- */
 const LET='TRWAGMYFPDXBNJZSQVHLCKE';
@@ -281,9 +295,11 @@ function alHeridos(h){
 /* ---------- generación ---------- */
 function texto(){
  const P=[], pea=S.pers.filter(p=>p.papel==='peaton');
- const imp=S.vehs.map(un).concat(pea.map(()=>'un peatón'));
+ const PL={turismo:'turismos',motocicleta:'motocicletas',ciclomotor:'ciclomotores',furgoneta:'furgonetas',camion:'camiones',autobus:'autobuses',bicicleta:'bicicletas',vmp:'vehículos de movilidad personal',otro:'vehículos'};
+ const NN=['','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'],cnt={};S.vehs.forEach(v=>{const k=TIPOS[v.tipo]?v.tipo:'otro';cnt[k]=(cnt[k]||0)+1});
+ const imp=Object.entries(cnt).map(([k,n])=>n===1?un({tipo:k}):`${NN[n]||n} ${PL[k]}`).concat(pea.length?[pea.length===1?'un peatón':`${NN[pea.length]||pea.length} peatones`]:[]);
  const quien=S.comisiona==='092'?'la Sala del 092':S.comisiona==='112'?'el Centro Coordinador de Emergencias 112':(t(S.comOtro)||F('quién comisiona'));
- P.push(`Que siendo las ${S.hora||F('hora')} horas del día ${fecha(S.fecha)}, y cuando se encuentran prestando servicio en vehículo patrulla${S.rotulado?' rotulado':''} con indicativo ${t(S.indicativo)||F('indicativo')}, son comisionados por ${quien} para acudir a ${t(S.lugar)||F('lugar')}, donde al parecer ha ocurrido un siniestro vial en el que hay implicados ${imp.length?lista(imp):F('implicados')}.`);
+ P.push(`Que siendo las ${S.hora||F('hora')} horas del día ${fecha(S.fecha)}, y cuando se encuentran prestando servicio en vehículo patrulla ${S.rotulado?'rotulado':'camuflado'} con indicativo ${t(S.indicativo)||F('indicativo')}, son comisionados por ${quien} para acudir a ${t(S.lugar)||F('lugar')}, donde al parecer ha ocurrido un siniestro vial en el que hay implicados ${imp.length?lista(imp):F('implicados')}.`);
  P.push(`Que los agentes se dirigen al lugar por el itinerario más corto acorde a las condiciones del tráfico${S.luces?', haciendo uso de los dispositivos ópticos y acústicos del vehículo patrulla':''} y cuando llegan al lugar realizan un primer análisis de la escena del siniestro${S.proteger?' de modo que colocan el vehículo para proteger la misma, señalizar la zona y evitar nuevos accidentes':''}.`);
 
  const L=[];
@@ -298,10 +314,12 @@ function texto(){
  S.pers.filter(p=>p.papel!=='peaton'&&vIdx(p.veh)<0).forEach(p=>L.push(`${nom(p)}, ${doc(p)} ${F('asignar vehículo')}. ${lesion(p)}`));
  P.push('Que en el lugar se encuentran las partes implicadas en el siniestro, procediéndose a identificar a:\n\n'+L.map(x=>'- '+x).join('\n'));
 
- if(S.vehs.length){const one=S.vehs.length===1;
-  P.push(S.posicion==='final'
-   ?(one?'Que el vehículo implicado permanece en la posición final resultante del siniestro.':'Que los vehículos implicados permanecen en la posición final resultante del siniestro.')
-   :(one?'Que el vehículo implicado ha sido desplazado':'Que los vehículos implicados han sido desplazados')+` de su posición final ${t(S.motivo)||F('motivo y quién los desplaza')}.`);
+ if(S.vehs.length){const V=S.vehs,one=V.length===1,Lt=v=>letra(V.indexOf(v)),m=v=>t(v.posM)||F('motivo y quién lo desplaza');
+  const fin=V.filter(v=>v.pos!=='desp'),des=V.filter(v=>v.pos==='desp');
+  if(!des.length)P.push(one?'Que el vehículo implicado permanece en la posición final resultante del siniestro.':'Que los vehículos implicados permanecen en la posición final resultante del siniestro.');
+  else if(one)P.push(`Que el vehículo implicado ha sido desplazado de su posición final ${m(des[0])}.`);
+  else{const d=lista(des.map(v=>`el vehículo ${Lt(v)} ha sido desplazado de su posición final ${m(v)}`));
+   P.push('Que '+(fin.length?(fin.length===1?`el vehículo ${Lt(fin[0])} permanece`:`los vehículos ${lista(fin.map(Lt))} permanecen`)+' en la posición final resultante del siniestro, mientras que '+d:d)+'.');}
  }
 
  const H=S.pers.filter(p=>p.les);
@@ -367,11 +385,12 @@ function alcohol(){
  }
  sujetos().filter(p=>p.alcM==='pr').forEach(p=>{
   const mot=(p.alcMot||'imp')==='imp'?(fem(p)?'como implicada en el siniestro':'como implicado en el siniestro'):`al presentar ${t(p.alcSin)||F('síntomas observados')}`;
-  const A=p.alcA!==false, D=!!p.alcD, pr=[], r=[]; let deriv=false;
+  const A=p.alcA!==false, D=!!p.alcD, pr=[], r=[], ng=[], o=fem(p)?'a':'o'; let deriv=false;
   if(A){pr.push('la prueba de detección de alcohol en aire espirado');const x=p.alcR||'neg';
-   r.push(x==='neg'?'La prueba de alcohol arroja resultado negativo.':x==='pos'?`La prueba de alcohol arroja un resultado de ${t(p.alcV)||F('valor')} mg/l de alcohol en aire espirado.`:'Se niega a realizar la prueba de alcohol.');deriv=deriv||x!=='neg'}
+   if(x==='nie')ng.push('alcohol');else r.push(x==='neg'?'La prueba de alcohol arroja resultado negativo.':`La prueba de alcohol arroja un resultado de ${t(p.alcV)||F('valor')} mg/l de alcohol en aire espirado.`);deriv=deriv||x!=='neg'}
   if(D){pr.push('la prueba indiciaria de detección de drogas en fluido oral');const x=p.drgR||'neg';
-   r.push(x==='neg'?'La prueba de drogas arroja resultado negativo.':x==='pos'?`La prueba de drogas arroja resultado positivo a ${t(p.drgS)||F('sustancias')}.`:'Se niega a realizar la prueba de drogas.');deriv=deriv||x!=='neg'}
+   if(x==='nie')ng.push('drogas');else r.push(x==='neg'?'La prueba de drogas arroja resultado negativo.':`La prueba de drogas arroja resultado positivo a ${t(p.drgS)||F('sustancias')}.`);deriv=deriv||x!=='neg'}
+  if(ng.length)r.push(`Se niega a realizar ${ng.length>1?'las pruebas de alcohol y drogas':'la prueba de '+ng[0]}, persistiendo en su negativa tras ser requerid${o} nuevamente por los agentes e informad${o} de la responsabilidad en la que incurre en caso de mantenerla.`);
   out.push(`Que, ${mot}, se requiere a ${nom(p)} (${rol(p)}) para la realización de ${pr.length?lista(pr):F('pruebas')}. ${r.join(' ')}${deriv?' Las actuaciones derivadas constan en diligencia aparte.':''}`.trim());
  });
  return out;
@@ -383,9 +402,9 @@ function documentacion(){
  const inc=[];
  S.vehs.forEach((v,i)=>{if(!T(v).p)return;const a=[];
   if(v.dSeg)a.push('carece de seguro obligatorio en vigor'); if(v.dItv&&T(v).itv)a.push('no tiene la inspección técnica (ITV) en vigor'); if(t(v.dOtra))a.push(t(v.dOtra));
-  if(a.length)inc.push(`Vehículo ${letra(i)} (${vref(v,i).replace(/ \(vehículo [A-Z]\)$/,'')}): ${lista(a)}.`)});
+  if(a.length)inc.push(`Vehículo ${letra(i)} (${vref(v,i).replace(/ \(vehículo [A-Z]\)$/,'')}): ${lista(a)}${t(v.dDen)?', formulándose denuncia número '+t(v.dDen):''}.`)});
  C.forEach(p=>{const a=[];if(p.dPerm&&PERM[p.dPerm])a.push(PERM[p.dPerm]);if(t(p.dOtraC))a.push(t(p.dOtraC));
-  if(a.length)inc.push(`${nom(p)} (${rol(p)}): ${lista(a)}.`)});
+  if(a.length)inc.push(`${nom(p)} (${rol(p)}): ${lista(a)}${t(p.dDenC)?', formulándose denuncia número '+t(p.dDenC):''}.`)});
  const obj=S.vehs.length>1?'los conductores y vehículos implicados':'el conductor y el vehículo implicados';
  return inc.length?`Que se comprueba la documentación de ${obj}, resultando en regla salvo las siguientes incidencias:\n\n`+inc.map(x=>'- '+x).join('\n')
   :`Que se comprueba la documentación de ${obj}, resultando la misma en regla.`;
@@ -469,7 +488,7 @@ function renderPers(){
  <button type="button" class="add" data-addles="${i}">Añadir lesión</button>
  <p class="note">Fractura y luxación salen con «bajo criterio policial podría coincidir con…». El resto se describe tal cual se ve.</p>
  ${tx('pers','ref',i,p.ref,'Lo que refiere','dolor en hombro derecho y rodilla derecha')}
- ${tx('pers','ubic',i,p.ubic,'Dónde se encuentra','tendido en la calzada')}`:''}</div>`}).join('');
+ ${tx('pers','ubic',i,p.ubic,'Ubicación del herido en el lugar','tendido en la calzada')}`:''}</div>`}).join('');
 }
 function renderTests(){
  $('tests').innerHTML=S.tests.map((p,i)=>`<div class="item"><div class="ih"><b>Testigo ${i+1}</b><button type="button" class="del" data-del="tests" data-i="${i}">Quitar</button></div>${trato('tests',i,p)}</div>`).join('');
@@ -495,11 +514,16 @@ function renderExtra(){
  const vd=S.vehs.map((v,i)=>T(v).p?`<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b><span class="note" style="margin:0">${esc(T(v).n)}</span></div>
   ${ck('vehs','dSeg',i,v.dSeg,'Sin seguro obligatorio en vigor')}
   ${T(v).itv?ck('vehs','dItv',i,v.dItv,'ITV no en vigor'):''}
-  ${tx('vehs','dOtra',i,v.dOtra,'Otra incidencia','')}</div>`:'').join('');
+  ${tx('vehs','dOtra',i,v.dOtra,'Otra incidencia','')}
+  ${tx('vehs','dDen',i,v.dDen,'Nº de denuncia (si se formula)','','inputmode="numeric"')}</div>`:'').join('');
  const cd=conds().map(p=>{const v=S.vehs[vIdx(p.veh)];if(!T(v).lic)return '';const i=S.pers.indexOf(p);
   return `<div class="item">${etq(p,rol(p))}${se('pers','dPerm',i,p.dPerm||'ok','Permiso de conducción',[['ok','En regla'],['noporta','No lo porta'],['caducado','Caducado'],['carece','Nunca lo ha obtenido'],['sinvig','Sin vigencia por puntos'],['privado','Privado judicialmente']])}
-  ${tx('pers','dOtraC',i,p.dOtraC,'Otra incidencia','')}</div>`}).join('');
+  ${tx('pers','dOtraC',i,p.dOtraC,'Otra incidencia','')}
+  ${tx('pers','dDenC',i,p.dDenC,'Nº de denuncia (si se formula)','','inputmode="numeric"')}</div>`}).join('');
  $('docs').innerHTML=vd+cd;
+ $('poss').innerHTML=S.vehs.map((v,i)=>`<div class="item"><div class="ih"><b>Vehículo ${letra(i)}</b><span class="note" style="margin:0">${esc(T(v).n)}</span></div>
+  ${segR('vehs','pos',i,v.id,v.pos==='desp'?'desp':'final',[['final','Posición final'],['desp','Desplazado']])}
+  ${v.pos==='desp'?tx('vehs','posM',i,v.posM,'Motivo y quién lo desplaza','por su conductor para dejar expedita la calzada'):''}</div>`).join('');
  $('trs').innerHTML=S.pers.filter(p=>p.les).map(p=>{const i=S.pers.indexOf(p),e=p.trE||'tras';
   return `<div class="item">${etq(p,rol(p))}
   ${segR('pers','trE',i,p.id,e,[['tras','Trasladado'],['insitu','Atendido allí'],['rechaza','Rechaza'],['propios','Irá por sus medios']])}
@@ -535,8 +559,7 @@ function sync(){
 }
 function upd(){
  $('comOtroBox').hidden=S.comisiona!=='otro';
- $('motivoBox').hidden=S.posicion!=='desp';
- $('ambSec').hidden=!S.pers.some(p=>p.les);
+  $('ambSec').hidden=!S.pers.some(p=>p.les);
  $('versionBox').hidden=!S.coinc; $('limpBox').hidden=!S.limp; $('trSec').hidden=!S.pers.some(p=>p.les); $('mans').hidden=!!S.coinc;
  const x=texto();
  $('txt').innerHTML=esc(x).replace(/«[^»]*»/g,m=>`<mark>${m}</mark>`);
@@ -593,7 +616,11 @@ $('copy').onclick=copiar;$('copy2').onclick=copiar;
 $('goTxt').onclick=()=>$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('clear').onclick=()=>{try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
 $('dlgNo').onclick=()=>$('dlg').close();
-$('dlgYes').onclick=()=>{$('dlg').close();try{localStorage.removeItem(KEY)}catch(e){}S=nuevo();sync();scrollTo(0,0);toast('Borrador borrado')};
+$('dlgYes').onclick=()=>{$('dlg').close();DB.casos=DB.casos.filter(c=>c.id!==DB.act);
+ if(!DB.casos.length)DB.casos.push({id:uid(),t:Date.now(),s:nuevo()});
+ DB.act=DB.casos[DB.casos.length-1].id;S=arregla(caso().s);sync();scrollTo(0,0);toast('Siniestro borrado')};
+$('caso').onchange=e=>{DB.act=e.target.value;S=arregla(caso().s);sync();scrollTo(0,0)};
+$('nuevo').onclick=()=>{const c={id:uid(),t:Date.now(),s:nuevo()};DB.casos.push(c);DB.act=c.id;S=c.s;sync();scrollTo(0,0);toast('Nuevo siniestro')};
 
 sync();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}

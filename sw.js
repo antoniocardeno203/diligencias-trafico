@@ -1,5 +1,5 @@
 // Caché para uso sin conexión. Cambia VERSION en cada actualización.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
